@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My English Tutor">
+<title>My English Tutor</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --card: #1a2230;
+    --card2: #232d3f;
+    --accent: #5b9dff;
+    --accent-2: #7cc1a3;
+    --warn: #ffb84d;
+    --error: #ff7a7a;
+    --text: #e8eef7;
+    --muted: #8a94a6;
+    --border: #2a3548;
+    --bubble-tutor: #243044;
+    --bubble-user: #2d4a6e;
+    --bubble-corr: #2a3f2e;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-top: env(safe-area-inset-top);
+  }
+  header {
+    padding: 14px 18px 12px;
+    position: sticky; top: 0;
+    background: var(--bg);
+    z-index: 10;
+    border-bottom: 1px solid var(--border);
+  }
+  h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .topbar { display: flex; align-items: center; gap: 10px; }
+  .topbar .title-wrap { flex: 1; min-width: 0; }
+  .container { padding: 16px 18px 120px; }
+
+  /* Views */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Home hub */
+  .hub-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: transform .1s;
+  }
+  .hub-card:active { transform: scale(.98); }
+  .hub-icon { font-size: 30px; }
+  .hub-title { font-size: 16px; font-weight: 600; }
+  .hub-desc { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+  /* Pattern list */
+  .pattern-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: transform .1s;
+  }
+  .pattern-card:active { transform: scale(.98); }
+  .pattern-card .num {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 26px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-right: 10px;
+  }
+  .pattern-card .pat { font-size: 15px; font-weight: 600; display: inline-block; }
+  .pattern-card .kor { color: var(--muted); font-size: 13px; margin-top: 6px; margin-left: 36px; }
+  .pattern-card .cat { color: var(--accent-2); font-size: 11px; margin-left: 36px; margin-top: 2px; text-transform: uppercase; letter-spacing: .5px; }
+  .pattern-card .count { float: right; color: var(--muted); font-size: 11px; }
+
+  .back-btn {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 15px;
+    padding: 0;
+    cursor: pointer;
+  }
+  .settings-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 20px;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  /* Pattern session */
+  .q-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    margin: 16px 0;
+  }
+  .q-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+  .q-text { font-size: 21px; font-weight: 600; line-height: 1.4; margin-top: 8px; }
+  .q-kor { color: var(--muted); font-size: 13px; margin-top: 10px; }
+
+  .mic-area { text-align: center; margin: 24px 0 14px; }
+  .mic-btn {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: none;
+    color: white;
+    font-size: 32px;
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(91,157,255,0.35);
+    transition: transform .1s;
+  }
+  .mic-btn:active { transform: scale(.95); }
+  .mic-btn.recording {
+    background: var(--error);
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255,122,122,0.6); }
+    50% { box-shadow: 0 0 0 14px rgba(255,122,122,0); }
+  }
+  .mic-hint { color: var(--muted); font-size: 13px; margin-top: 8px; }
+
+  .answer-input {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    color: var(--text);
+    font-size: 16px;
+    font-family: inherit;
+    min-height: 60px;
+    resize: vertical;
+  }
+
+  .row { display: flex; gap: 10px; margin-top: 10px; }
+  .btn {
+    flex: 1;
+    padding: 13px;
+    border-radius: 12px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-secondary { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+  .btn:disabled { opacity: .5; }
+  .btn.small { padding: 8px 12px; font-size: 12px; flex: 0; }
+
+  .feedback {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 18px;
+  }
+  .feedback.loading { text-align: center; color: var(--muted); }
+  .feedback h3 { margin: 0 0 6px; font-size: 12px; color: var(--accent-2); text-transform: uppercase; letter-spacing: .5px; }
+  .feedback .corrected { font-size: 17px; font-weight: 600; }
+  .feedback .explanation { color: var(--muted); font-size: 14px; margin-top: 10px; line-height: 1.5; }
+  .tts-btn {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    margin-top: 8px;
+    cursor: pointer;
+  }
+
+  /* Chat */
+  .chat-list {
+    padding: 14px 14px 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .bubble {
+    max-width: 86%;
+    padding: 11px 14px;
+    border-radius: 16px;
+    font-size: 15px;
+    line-height: 1.45;
+    word-wrap: break-word;
+    position: relative;
+  }
+  .bubble.tutor {
+    background: var(--bubble-tutor);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+  }
+  .bubble.user {
+    background: var(--bubble-user);
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+  }
+  .bubble.correction {
+    background: var(--bubble-corr);
+    align-self: flex-end;
+    border-left: 3px solid var(--accent-2);
+    border-bottom-right-radius: 4px;
+    font-size: 14px;
+  }
+  .bubble .label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 4px;
+    display: block;
+  }
+  .bubble .speak-btn {
+    background: rgba(255,255,255,0.08);
+    border: none;
+    color: var(--text);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    margin-top: 6px;
+    cursor: pointer;
+  }
+  .bubble .kor-explain {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .chat-composer {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--bg);
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+  }
+  .chat-input {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-size: 15px;
+    font-family: inherit;
+    resize: none;
+    max-height: 100px;
+    min-height: 40px;
+  }
+  .mic-mini, .send-btn {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: none;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .mic-mini { background: var(--card2); border: 1px solid var(--border); color: var(--text); }
+  .mic-mini.recording { background: var(--error); animation: pulse 1.2s infinite; }
+  .send-btn { background: var(--accent); }
+  .send-btn:disabled { opacity: .4; }
+
+  /* History view */
+  .session-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .session-card .top { display: flex; justify-content: space-between; font-size: 13px; }
+  .session-card .topic { font-weight: 600; }
+  .session-card .meta { color: var(--muted); font-size: 11px; margin-top: 4px; }
+  .session-card .preview { color: var(--muted); font-size: 13px; margin-top: 6px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-num { font-size: 22px; font-weight: 700; color: var(--accent); }
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-top: 4px; }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 20px;
+    width: 100%;
+    max-width: 400px;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  .modal h2 { margin: 0 0 14px; font-size: 17px; }
+  .modal label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 6px; }
+  .modal input, .modal select, .modal textarea {
+    width: 100%;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    color: var(--text);
+    font-size: 15px;
+    font-family: inherit;
+    margin-bottom: 14px;
+  }
+  .modal .help { font-size: 12px; color: var(--muted); margin-top: -8px; margin-bottom: 14px; line-height: 1.4; }
+
+  .topic-chip {
+    display: inline-block;
+    padding: 8px 14px;
+    margin: 4px 4px 4px 0;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .topic-chip:active { transform: scale(.95); }
+
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 40px 20px;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <button class="back-btn" id="backBtn" style="display:none">← 뒤로</button>
+    <div class="title-wrap">
+      <h1 id="title">My English Tutor</h1>
+      <div class="sub" id="subtitle">모드를 선택하세요</div>
+    </div>
+    <button class="settings-btn" id="settingsBtn">⚙️</button>
+  </div>
+</header>
+
+<!-- VIEW: Home hub -->
+<div class="container view active" id="view-home">
+  <div class="hub-card" data-go="patterns">
+    <div class="hub-icon">📋</div>
+    <div>
+      <div class="hub-title">패턴 연습</div>
+      <div class="hub-desc">20개 질문 패턴 — 한 패턴 집중 연습</div>
+    </div>
+  </div>
+  <div class="hub-card" data-go="chat-new">
+    <div class="hub-icon">💬</div>
+    <div>
+      <div class="hub-title">자유 대화</div>
+      <div class="hub-desc">실제 대화처럼 — AI가 이어가며 교정</div>
+    </div>
+  </div>
+  <div class="hub-card" data-go="history">
+    <div class="hub-icon">📊</div>
+    <div>
+      <div class="hub-title">내 기록</div>
+      <div class="hub-desc">지난 대화 다시보기 + 학습 통계</div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW: Pattern list -->
+<div class="container view" id="view-patterns"></div>
+
+<!-- VIEW: Pattern session -->
+<div class="container view" id="view-pattern-session">
+  <div class="q-box">
+    <div class="q-label">Question</div>
+    <div class="q-text" id="qText">—</div>
+    <div class="q-kor" id="qKor"></div>
+    <button class="tts-btn" id="ttsQBtn" style="margin-top:14px;">🔊 다시 듣기</button>
+  </div>
+
+  <div class="mic-area">
+    <button class="mic-btn" id="micBtn">🎤</button>
+    <div class="mic-hint" id="micHint">버튼을 누르고 영어로 답해보세요</div>
+  </div>
+
+  <textarea class="answer-input" id="answerInput" placeholder="여기에 답이 표시됩니다 (직접 수정 가능)"></textarea>
+
+  <div class="row">
+    <button class="btn btn-secondary" id="newQBtn">↻ 새 질문</button>
+    <button class="btn btn-primary" id="submitBtn">교정 받기</button>
+  </div>
+
+  <div id="feedbackArea"></div>
+</div>
+
+<!-- VIEW: Chat topic picker -->
+<div class="container view" id="view-chat-new">
+  <h2 style="font-size:16px;margin:6px 0 12px;">대화 주제를 골라주세요</h2>
+  <div id="topicChips"></div>
+  <h3 style="font-size:13px;color:var(--muted);margin:20px 0 8px;">또는 직접 입력</h3>
+  <textarea id="customTopic" class="answer-input" placeholder="예: 어제 본 영화 이야기, 휴가 계획, 회사 동료 소개..."></textarea>
+  <button class="btn btn-primary" id="startChatBtn" style="margin-top:10px;">대화 시작</button>
+</div>
+
+<!-- VIEW: Chat -->
+<div class="view" id="view-chat" style="padding-bottom:0;">
+  <div class="chat-list" id="chatList"></div>
+  <div class="chat-composer">
+    <button class="mic-mini" id="chatMic">🎤</button>
+    <textarea class="chat-input" id="chatInput" placeholder="영어로 답하세요" rows="1"></textarea>
+    <button class="send-btn" id="chatSend" disabled>↑</button>
+  </div>
+</div>
+
+<!-- VIEW: History -->
+<div class="container view" id="view-history">
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-num" id="stat-sessions">0</div><div class="stat-label">전체 세션</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-messages">0</div><div class="stat-label">대답 횟수</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-patterns">0</div><div class="stat-label">연습한 패턴</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-streak">0</div><div class="stat-label">연속 학습일</div></div>
+  </div>
+  <h3 style="font-size:14px;margin:18px 0 10px;">최근 세션</h3>
+  <div id="sessionsList"></div>
+</div>
+
+<!-- VIEW: Session detail (replay) -->
+<div class="view" id="view-session-detail" style="padding-bottom:20px;">
+  <div class="chat-list" id="replayList" style="padding-bottom:20px;"></div>
+  <div style="padding:0 18px 30px;">
+    <button class="btn btn-secondary" id="continueBtn">이어서 대화하기</button>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <h2>⚙️ 설정</h2>
+    <label>Anthropic API Key</label>
+    <input type="password" id="apiKey" placeholder="sk-ant-...">
+    <div class="help">
+      <a href="https://console.anthropic.com/" target="_blank" style="color:var(--accent)">console.anthropic.com</a> 에서 발급.
+      이 기기에만 저장됩니다.
+    </div>
+    <label>음성 속도</label>
+    <select id="speed">
+      <option value="0.8">느리게</option>
+      <option value="1.0" selected>보통</option>
+      <option value="1.2">빠르게</option>
+    </select>
+    <label>난이도 (Tutor 가 사용할)</label>
+    <select id="level">
+      <option value="beginner">초급 (쉬운 단어, 짧은 문장)</option>
+      <option value="intermediate" selected>중급 (자연스러운 일상 영어)</option>
+      <option value="advanced">고급 (실제 원어민 표현)</option>
+    </select>
+    <div class="row">
+      <button class="btn btn-secondary" id="exportBtn">내보내기 📥</button>
+      <button class="btn btn-secondary" id="clearBtn" style="color:var(--error);">기록 전체 삭제</button>
+    </div>
+    <div class="row" style="margin-top:14px;">
+      <button class="btn btn-secondary" id="cancelSettings">취소</button>
+      <button class="btn btn-primary" id="saveSettings">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ Data ============
+const PATTERNS = [
+  {id:1, category:"Daily Life", korean:"너는 무엇을 ~하니?", pattern:"What do you ~?",
+   examples:["What do you do for a living?","What do you do in your free time?","What do you usually eat for breakfast?","What do you do on weekends?"]},
+  {id:2, category:"Past Action", korean:"어제 무엇을 했니?", pattern:"What did you ~?",
+   examples:["What did you do yesterday?","What did you have for lunch?","What did you watch last night?","What did you do last weekend?"]},
+  {id:3, category:"Current Action", korean:"지금 무엇을 하고 있니?", pattern:"What are you ~ing?",
+   examples:["What are you doing right now?","What are you working on?","What are you reading these days?","What are you thinking about?"]},
+  {id:4, category:"Future Plan", korean:"무엇을 할 거니?", pattern:"What are you going to ~?",
+   examples:["What are you going to do tomorrow?","What are you going to eat for dinner?","What are you going to wear?","What are you going to study next?"]},
+  {id:5, category:"Location", korean:"어디에서 ~하니?", pattern:"Where do you ~?",
+   examples:["Where do you work?","Where do you live?","Where do you usually have lunch?","Where do you go on vacation?"]},
+  {id:6, category:"Time", korean:"언제 ~하니?", pattern:"When do you ~?",
+   examples:["When do you wake up?","When do you get off work?","When do you exercise?","When do you usually go to bed?"]},
+  {id:7, category:"Reason", korean:"왜 ~하니?", pattern:"Why do you ~?",
+   examples:["Why do you like that?","Why do you study English?","Why do you live there?","Why do you think so?"]},
+  {id:8, category:"Method", korean:"어떻게 ~하니?", pattern:"How do you ~?",
+   examples:["How do you get to work?","How do you spell that?","How do you cook this?","How do you feel today?"]},
+  {id:9, category:"Frequency", korean:"얼마나 자주 ~하니?", pattern:"How often do you ~?",
+   examples:["How often do you exercise?","How often do you eat out?","How often do you travel?","How often do you call your family?"]},
+  {id:10, category:"Duration", korean:"얼마나 오래 ~했니?", pattern:"How long have you ~?",
+   examples:["How long have you lived here?","How long have you worked there?","How long have you studied English?","How long have you known him?"]},
+  {id:11, category:"Experience", korean:"~해본 적 있니?", pattern:"Have you ever ~?",
+   examples:["Have you ever been to Japan?","Have you ever tried sushi?","Have you ever met a celebrity?","Have you ever ridden a motorcycle?"]},
+  {id:12, category:"Preference", korean:"~를 좋아하니?", pattern:"Do you like ~?",
+   examples:["Do you like coffee?","Do you like spicy food?","Do you like your job?","Do you like cold weather?"]},
+  {id:13, category:"Preference Type", korean:"어떤 종류의 ~를 좋아하니?", pattern:"What kind of ~ do you like?",
+   examples:["What kind of music do you like?","What kind of movies do you like?","What kind of food do you like?","What kind of books do you read?"]},
+  {id:14, category:"Ability", korean:"~할 수 있니?", pattern:"Can you ~?",
+   examples:["Can you swim?","Can you cook Korean food?","Can you drive a manual car?","Can you speak any other languages?"]},
+  {id:15, category:"Willingness", korean:"~하고 싶니?", pattern:"Would you like to ~?",
+   examples:["Would you like to grab a coffee?","Would you like to join us?","Would you like to travel more?","Would you like to learn a new skill?"]},
+  {id:16, category:"Yes/No Past", korean:"~했니?", pattern:"Did you ~?",
+   examples:["Did you sleep well?","Did you have breakfast?","Did you watch the game?","Did you finish your work?"]},
+  {id:17, category:"State", korean:"~한 상태니?", pattern:"Are you ~?",
+   examples:["Are you busy right now?","Are you tired?","Are you ready to go?","Are you free this weekend?"]},
+  {id:18, category:"Identity", korean:"누가 ~하니?", pattern:"Who do you ~?",
+   examples:["Who do you live with?","Who do you admire the most?","Who do you usually hang out with?","Who do you call when you're stressed?"]},
+  {id:19, category:"Choice", korean:"어느 것을 ~하니?", pattern:"Which one do you ~?",
+   examples:["Which one do you prefer?","Which one do you recommend?","Which one do you usually buy?","Which one do you think is better?"]},
+  {id:20, category:"Opinion", korean:"~에 대해 어떻게 생각하니?", pattern:"What do you think about ~?",
+   examples:["What do you think about this weather?","What do you think about working from home?","What do you think about the new movie?","What do you think about traveling alone?"]}
+];
+
+const TOPIC_PRESETS = [
+  "Daily small talk",
+  "Talk about weekend",
+  "Hobbies and interests",
+  "Favorite food",
+  "Recent movies/shows",
+  "Travel experiences",
+  "Work and career",
+  "Family",
+  "Fitness & health",
+  "Plans for next week"
+];
+
+// ============ State ============
+const cfg = {
+  apiKey: localStorage.getItem("ek_apiKey") || "",
+  speed: parseFloat(localStorage.getItem("ek_speed") || "1.0"),
+  level: localStorage.getItem("ek_level") || "intermediate"
+};
+let currentView = "view-home";
+let currentPattern = null;
+let currentQuestion = null;
+let currentSession = null; // active session being recorded
+let recognition = null;
+let isRecording = false;
+let recordTarget = null; // "pattern" | "chat"
+
+// ============ Storage ============
+const STORE = {
+  loadSessions() {
+    try { return JSON.parse(localStorage.getItem("ek_sessions") || "[]"); }
+    catch(e) { return []; }
+  },
+  saveSession(session) {
+    const all = STORE.loadSessions();
+    const idx = all.findIndex(s => s.id === session.id);
+    if (idx >= 0) all[idx] = session; else all.unshift(session);
+    // Keep last 200 sessions
+    localStorage.setItem("ek_sessions", JSON.stringify(all.slice(0, 200)));
+  },
+  getSession(id) {
+    return STORE.loadSessions().find(s => s.id === id);
+  },
+  clearAll() {
+    localStorage.removeItem("ek_sessions");
+  },
+  exportAll() {
+    const data = {
+      exportedAt: new Date().toISOString(),
+      sessions: STORE.loadSessions()
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "english-tutor-log-" + new Date().toISOString().slice(0,10) + ".json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+};
+
+function newSession(type, meta) {
+  return {
+    id: "s_" + Date.now(),
+    type: type,           // "pattern" | "chat"
+    meta: meta,           // { patternId, patternText } | { topic }
+    startedAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    messages: []          // [{role,text,corrected?,explanation?,followup?,time}]
+  };
+}
+
+function pushMessage(role, payload) {
+  if (!currentSession) return;
+  currentSession.messages.push({ role, ...payload, time: new Date().toISOString() });
+  currentSession.updatedAt = new Date().toISOString();
+  STORE.saveSession(currentSession);
+}
+
+// ============ Elements ============
+const $ = id => document.getElementById(id);
+
+// ============ View routing ============
+function showView(name) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  $("view-" + name).classList.add("active");
+  currentView = "view-" + name;
+  $("backBtn").style.display = (name === "home") ? "none" : "inline-block";
+  stopRecording();
+  if (name === "history") renderHistory();
+  if (name === "patterns") renderPatternList();
+  if (name === "chat-new") renderTopicPicker();
+}
+
+function setHeader(title, subtitle) {
+  $("title").textContent = title;
+  $("subtitle").textContent = subtitle;
+}
+
+function goBack() {
+  if (currentView === "view-pattern-session") { showView("patterns"); setHeader("패턴 선택", "20개 패턴 중 하나를 골라주세요"); }
+  else if (currentView === "view-patterns") { showView("home"); setHeader("My English Tutor", "모드를 선택하세요"); }
+  else if (currentView === "view-chat-new") { showView("home"); setHeader("My English Tutor", "모드를 선택하세요"); }
+  else if (currentView === "view-chat") {
+    if (confirm("대화를 종료할까요? (자동 저장됨)")) {
+      currentSession = null;
+      showView("home");
+      setHeader("My English Tutor", "모드를 선택하세요");
+    }
+  }
+  else if (currentView === "view-history") { showView("home"); setHeader("My English Tutor", "모드를 선택하세요"); }
+  else if (currentView === "view-session-detail") { showView("history"); setHeader("내 기록", "지난 세션 + 통계"); }
+  else { showView("home"); setHeader("My English Tutor", "모드를 선택하세요"); }
+}
+
+// ============ Pattern list ============
+function renderPatternList() {
+  const container = $("view-patterns");
+  const sessions = STORE.loadSessions();
+  const counts = {};
+  sessions.filter(s => s.type === "pattern").forEach(s => {
+    const pid = s.meta?.patternId;
+    if (pid) counts[pid] = (counts[pid] || 0) + 1;
+  });
+
+  container.innerHTML = "";
+  PATTERNS.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "pattern-card";
+    const cnt = counts[p.id] || 0;
+    card.innerHTML = `
+      <div><span class="num">${p.id}</span><span class="pat">${p.pattern}</span>
+      ${cnt ? `<span class="count">${cnt}회 연습</span>` : ""}</div>
+      <div class="cat">${p.category}</div>
+      <div class="kor">${p.korean}</div>
+    `;
+    card.onclick = () => openPattern(p);
+    container.appendChild(card);
+  });
+}
+
+// ============ Pattern session ============
+function openPattern(p) {
+  currentPattern = p;
+  currentSession = newSession("pattern", { patternId: p.id, patternText: p.pattern, category: p.category, korean: p.korean });
+  showView("pattern-session");
+  setHeader(p.pattern, p.category + " — " + p.korean);
+  newQuestion();
+}
+
+function newQuestion() {
+  const ex = currentPattern.examples;
+  currentQuestion = ex[Math.floor(Math.random() * ex.length)];
+  $("qText").textContent = currentQuestion;
+  $("qKor").textContent = "패턴: " + currentPattern.pattern + " · " + currentPattern.korean;
+  $("answerInput").value = "";
+  $("feedbackArea").innerHTML = "";
+  pushMessage("tutor", { text: currentQuestion });
+  speak(currentQuestion);
+}
+
+async function submitAnswer() {
+  const ans = $("answerInput").value.trim();
+  if (!ans) { $("micHint").textContent = "답변을 먼저 입력하거나 말씀해주세요"; return; }
+  stopRecording();
+  const fb = $("feedbackArea");
+  fb.innerHTML = `<div class="feedback loading">교정중...</div>`;
+  $("submitBtn").disabled = true;
+
+  const result = await getPatternCorrection(currentQuestion, ans);
+  $("submitBtn").disabled = false;
+  pushMessage("user", { text: ans, corrected: result.corrected, explanation: result.explanation, followup: result.followup });
+
+  let html = `<div class="feedback">`;
+  html += `<h3>✨ 교정된 답변</h3>`;
+  html += `<div class="corrected">${escapeHtml(result.corrected || ans)}</div>`;
+  html += `<button class="tts-btn" data-speak="${escapeHtml(result.corrected || ans)}">🔊 들어보기</button>`;
+  if (result.explanation) html += `<div class="explanation">${escapeHtml(result.explanation)}</div>`;
+  if (result.followup) {
+    html += `<div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+      <h3>💬 후속 질문</h3>
+      <div class="corrected" style="font-size:16px;">${escapeHtml(result.followup)}</div>
+      <button class="tts-btn" data-speak="${escapeHtml(result.followup)}">🔊 듣기</button>
+    </div>`;
+  }
+  html += `</div>`;
+  fb.innerHTML = html;
+  fb.querySelectorAll("[data-speak]").forEach(b => b.onclick = () => speak(b.dataset.speak));
+  if (result.corrected && !result.noKey) speak(result.corrected);
+}
+
+// ============ Chat (Free conversation) ============
+function renderTopicPicker() {
+  const wrap = $("topicChips");
+  wrap.innerHTML = "";
+  TOPIC_PRESETS.forEach(t => {
+    const chip = document.createElement("span");
+    chip.className = "topic-chip";
+    chip.textContent = t;
+    chip.onclick = () => startChat(t);
+    wrap.appendChild(chip);
+  });
+  $("customTopic").value = "";
+}
+
+function startChat(topic) {
+  currentSession = newSession("chat", { topic });
+  showView("chat");
+  setHeader("자유 대화", "주제: " + topic);
+  $("chatList").innerHTML = "";
+  $("chatInput").value = "";
+  $("chatSend").disabled = true;
+  // Tutor opens
+  sendTutorOpening(topic);
+}
+
+async function sendTutorOpening(topic) {
+  addBubble("tutor", "...", true); // placeholder
+  const msg = await getChatReply(topic, []);
+  removeLastBubble();
+  addBubble("tutor", msg.text);
+  pushMessage("tutor", { text: msg.text });
+  speak(msg.text);
+}
+
+function addBubble(role, text, placeholder=false, extras=null) {
+  const list = $("chatList");
+  const div = document.createElement("div");
+  div.className = "bubble " + role;
+  if (placeholder) div.dataset.placeholder = "1";
+  let html = "";
+  if (role === "correction") {
+    html += `<span class="label">교정</span>`;
+    html += escapeHtml(text);
+    if (extras?.explanation) html += `<div class="kor-explain">${escapeHtml(extras.explanation)}</div>`;
+    html += `<br><button class="speak-btn" data-speak="${escapeHtml(text)}">🔊</button>`;
+  } else if (role === "tutor") {
+    html += escapeHtml(text);
+    if (!placeholder) html += `<br><button class="speak-btn" data-speak="${escapeHtml(text)}">🔊</button>`;
+  } else {
+    html += escapeHtml(text);
+  }
+  div.innerHTML = html;
+  list.appendChild(div);
+  div.querySelectorAll("[data-speak]").forEach(b => b.onclick = () => speak(b.dataset.speak));
+  // scroll
+  setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 50);
+  return div;
+}
+
+function removeLastBubble() {
+  const list = $("chatList");
+  const last = list.lastElementChild;
+  if (last && last.dataset.placeholder) last.remove();
+}
+
+async function sendUserMessage() {
+  const txt = $("chatInput").value.trim();
+  if (!txt) return;
+  $("chatInput").value = "";
+  $("chatSend").disabled = true;
+  autoSizeInput();
+
+  addBubble("user", txt);
+  pushMessage("user", { text: txt });
+
+  addBubble("tutor", "...", true);
+  const history = currentSession.messages.filter(m => m.role === "tutor" || m.role === "user")
+                    .map(m => ({ role: m.role === "tutor" ? "assistant" : "user", text: m.role === "user" ? m.text : m.text }));
+  // Get reply (which includes correction + next question)
+  const reply = await getChatReply(currentSession.meta.topic, history, txt);
+  removeLastBubble();
+
+  if (reply.corrected && reply.corrected !== txt) {
+    addBubble("correction", reply.corrected, false, { explanation: reply.explanation });
+    pushMessage("correction", { text: reply.corrected, explanation: reply.explanation });
+  }
+  addBubble("tutor", reply.followup || reply.text || "Tell me more!");
+  pushMessage("tutor", { text: reply.followup || reply.text || "Tell me more!" });
+  speak(reply.followup || reply.text || "Tell me more!");
+}
+
+function autoSizeInput() {
+  const ta = $("chatInput");
+  ta.style.height = "auto";
+  ta.style.height = Math.min(100, ta.scrollHeight) + "px";
+}
+
+// ============ API calls ============
+async function callClaude(systemPrompt, messages) {
+  if (!cfg.apiKey) {
+    return { error: "no_key", text: "⚠️ ⚙️ 설정에서 Anthropic API key를 입력하세요." };
+  }
+  try {
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": cfg.apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-haiku-4-5-20251001",
+        max_tokens: 600,
+        system: systemPrompt,
+        messages: messages
+      })
+    });
+    if (!resp.ok) {
+      const err = await resp.text();
+      return { error: "api_error", text: "API " + resp.status + ": " + err.slice(0,300) };
+    }
+    const data = await resp.json();
+    return { text: data.content?.[0]?.text || "" };
+  } catch(e) {
+    return { error: "network", text: e.message };
+  }
+}
+
+function parseJsonLoose(text) {
+  // Find first { ... } block
+  const m = text.match(/\{[\s\S]*\}/);
+  if (!m) return null;
+  try { return JSON.parse(m[0]); } catch(e) { return null; }
+}
+
+async function getPatternCorrection(question, userAnswer) {
+  const levelDesc = { beginner: "very simple words, short sentences", intermediate: "natural everyday English", advanced: "natural native-like expressions" }[cfg.level];
+
+  const sys = `You are a warm English tutor for a Korean adult learner.
+The student is practicing the pattern: "${currentPattern.pattern}" (Korean meaning: ${currentPattern.korean}).
+You asked them: "${question}"
+Use ${levelDesc}.
+
+Return ONLY valid JSON with this exact shape — no other text:
+{"corrected":"<natural English version of their answer, OR their answer if already good>","explanation":"<KOREAN, 1-2 short sentences explaining the main fix or why it's good>","followup":"<one natural follow-up question in English using a different angle>"}`;
+
+  const result = await callClaude(sys, [{role:"user", content: `My answer: "${userAnswer}"`}]);
+  if (result.error === "no_key") return { corrected: userAnswer, explanation: result.text, noKey: true };
+  if (result.error) return { corrected: userAnswer, explanation: result.text };
+  const parsed = parseJsonLoose(result.text);
+  if (!parsed) return { corrected: userAnswer, explanation: result.text };
+  return parsed;
+}
+
+async function getChatReply(topic, history, latestUserMsg=null) {
+  const levelDesc = { beginner: "very simple words and short sentences", intermediate: "natural everyday English", advanced: "natural native-like expressions" }[cfg.level];
+
+  const sys = `You are a friendly English conversation tutor for a Korean adult learner.
+Topic context: "${topic}"
+Use ${levelDesc}.
+
+Your job each turn:
+1. If the student just said something, gently provide a corrected/improved version IF their English had mistakes or unnatural phrasing. If their English was already good, set "corrected" to null.
+2. Briefly explain in KOREAN (max 1 short sentence) what was fixed. If no fix, set "explanation" to null.
+3. Ask ONE engaging follow-up question to keep the conversation flowing naturally. Vary your question patterns (What/When/Where/Why/How/Have you ever/Do you/Would you...). Reference what they said when possible.
+
+If this is the FIRST turn (no student message yet), set "corrected" and "explanation" to null and just start the conversation with a warm greeting + first question about the topic.
+
+Return ONLY valid JSON — no other text:
+{"corrected": "<string or null>", "explanation": "<Korean string or null>", "followup": "<English question to ask>"}`;
+
+  const apiMessages = [];
+  // Add conversation history (last 10 exchanges to save tokens)
+  const recent = history.slice(-10);
+  recent.forEach(m => {
+    apiMessages.push({ role: m.role, content: m.text });
+  });
+  if (latestUserMsg) {
+    // history already includes it usually; ensure last is user
+    if (apiMessages.length === 0 || apiMessages[apiMessages.length-1].role !== "user") {
+      apiMessages.push({ role: "user", content: latestUserMsg });
+    }
+  }
+  if (apiMessages.length === 0) {
+    apiMessages.push({ role: "user", content: "(start conversation)" });
+  }
+
+  const result = await callClaude(sys, apiMessages);
+  if (result.error === "no_key") return { text: result.text, followup: result.text };
+  if (result.error) return { text: "오류: " + result.text, followup: "오류: " + result.text };
+  const parsed = parseJsonLoose(result.text);
+  if (!parsed) return { followup: result.text };
+  return parsed;
+}
+
+// ============ History ============
+function renderHistory() {
+  const sessions = STORE.loadSessions();
+  $("stat-sessions").textContent = sessions.length;
+  let totalUserMsgs = 0;
+  const patternsUsed = new Set();
+  const days = new Set();
+  sessions.forEach(s => {
+    s.messages.forEach(m => { if (m.role === "user") totalUserMsgs++; });
+    if (s.type === "pattern" && s.meta?.patternId) patternsUsed.add(s.meta.patternId);
+    days.add(s.startedAt.slice(0,10));
+  });
+  $("stat-messages").textContent = totalUserMsgs;
+  $("stat-patterns").textContent = patternsUsed.size;
+  $("stat-streak").textContent = calcStreak(days);
+
+  const list = $("sessionsList");
+  if (sessions.length === 0) {
+    list.innerHTML = `<div class="empty-state">아직 기록이 없어요.<br>패턴 연습이나 자유 대화를 시작해보세요!</div>`;
+    return;
+  }
+  list.innerHTML = "";
+  sessions.slice(0, 50).forEach(s => {
+    const card = document.createElement("div");
+    card.className = "session-card";
+    const date = new Date(s.startedAt);
+    const dateStr = date.toLocaleDateString("ko-KR") + " " + date.toLocaleTimeString("ko-KR", {hour:"2-digit", minute:"2-digit"});
+    const title = s.type === "pattern" ? ("패턴 #" + s.meta.patternId + " " + s.meta.patternText) : ("💬 " + s.meta.topic);
+    const lastUser = [...s.messages].reverse().find(m => m.role === "user");
+    card.innerHTML = `
+      <div class="top"><div class="topic">${escapeHtml(title)}</div><div style="color:var(--muted);font-size:11px;">${s.messages.filter(m=>m.role==="user").length}회</div></div>
+      <div class="meta">${dateStr}</div>
+      ${lastUser ? `<div class="preview">${escapeHtml(lastUser.text)}</div>` : ""}
+    `;
+    card.onclick = () => openSessionDetail(s.id);
+    list.appendChild(card);
+  });
+}
+
+function calcStreak(daysSet) {
+  if (daysSet.size === 0) return 0;
+  const today = new Date(); today.setHours(0,0,0,0);
+  let streak = 0;
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today); d.setDate(today.getDate() - i);
+    const key = d.toISOString().slice(0,10);
+    if (daysSet.has(key)) streak++;
+    else if (i > 0) break;
+  }
+  return streak;
+}
+
+function openSessionDetail(id) {
+  const s = STORE.getSession(id);
+  if (!s) return;
+  const list = $("replayList");
+  list.innerHTML = "";
+  const title = s.type === "pattern" ? ("패턴 #" + s.meta.patternId + " " + s.meta.patternText) : ("💬 " + s.meta.topic);
+  setHeader(title, new Date(s.startedAt).toLocaleString("ko-KR"));
+  s.messages.forEach(m => {
+    const div = document.createElement("div");
+    let role = m.role;
+    if (role === "user") {
+      div.className = "bubble user";
+      div.innerHTML = escapeHtml(m.text);
+      list.appendChild(div);
+      if (m.corrected && m.corrected !== m.text) {
+        const c = document.createElement("div");
+        c.className = "bubble correction";
+        c.innerHTML = `<span class="label">교정</span>${escapeHtml(m.corrected)}` +
+          (m.explanation ? `<div class="kor-explain">${escapeHtml(m.explanation)}</div>` : "") +
+          `<br><button class="speak-btn" data-speak="${escapeHtml(m.corrected)}">🔊</button>`;
+        list.appendChild(c);
+      }
+    } else if (role === "correction") {
+      div.className = "bubble correction";
+      div.innerHTML = `<span class="label">교정</span>${escapeHtml(m.text)}` +
+        (m.explanation ? `<div class="kor-explain">${escapeHtml(m.explanation)}</div>` : "") +
+        `<br><button class="speak-btn" data-speak="${escapeHtml(m.text)}">🔊</button>`;
+      list.appendChild(div);
+    } else {
+      div.className = "bubble tutor";
+      div.innerHTML = escapeHtml(m.text) + `<br><button class="speak-btn" data-speak="${escapeHtml(m.text)}">🔊</button>`;
+      list.appendChild(div);
+    }
+  });
+  list.querySelectorAll("[data-speak]").forEach(b => b.onclick = () => speak(b.dataset.speak));
+  showView("session-detail");
+  // continue button
+  $("continueBtn").onclick = () => {
+    currentSession = s;
+    if (s.type === "chat") {
+      showView("chat");
+      setHeader("자유 대화", "주제: " + s.meta.topic);
+      $("chatList").innerHTML = list.innerHTML;
+      $("chatList").querySelectorAll("[data-speak]").forEach(b => b.onclick = () => speak(b.dataset.speak));
+    } else {
+      const p = PATTERNS.find(p => p.id === s.meta.patternId);
+      if (p) openPattern(p);
+    }
+  };
+}
+
+// ============ TTS / STT ============
+function speak(text) {
+  if (!text || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(String(text));
+  u.lang = "en-US";
+  u.rate = cfg.speed;
+  window.speechSynthesis.speak(u);
+}
+
+function setupRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    return false;
+  }
+  recognition = new SR();
+  recognition.lang = "en-US";
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onresult = (e) => {
+    let t = "";
+    for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+    if (recordTarget === "pattern") $("answerInput").value = t;
+    else if (recordTarget === "chat") { $("chatInput").value = t; autoSizeInput(); $("chatSend").disabled = !t.trim(); }
+  };
+  recognition.onerror = (e) => {
+    if (recordTarget === "pattern") $("micHint").textContent = "오류: " + e.error;
+    isRecording = false;
+    document.querySelectorAll(".mic-btn,.mic-mini").forEach(b => b.classList.remove("recording"));
+  };
+  recognition.onend = () => {
+    isRecording = false;
+    document.querySelectorAll(".mic-btn,.mic-mini").forEach(b => b.classList.remove("recording"));
+    if (recordTarget === "pattern") $("micHint").textContent = "녹음 완료. ‘교정 받기’를 누르세요.";
+  };
+  return true;
+}
+
+function toggleRecording(target) {
+  if (!recognition && !setupRecognition()) {
+    alert("이 브라우저는 음성인식을 지원하지 않아요. 텍스트로 입력해주세요.");
+    return;
+  }
+  if (isRecording) { stopRecording(); return; }
+  recordTarget = target;
+  try {
+    if (target === "pattern") { $("answerInput").value = ""; $("feedbackArea").innerHTML = ""; $("micHint").textContent = "듣고 있어요... 말씀하세요"; }
+    if (target === "chat") { $("chatInput").value = ""; }
+    recognition.start();
+    isRecording = true;
+    if (target === "pattern") $("micBtn").classList.add("recording");
+    if (target === "chat") $("chatMic").classList.add("recording");
+  } catch(e) {
+    alert("마이크 시작 실패: " + e.message);
+  }
+}
+
+function stopRecording() {
+  if (recognition && isRecording) { try { recognition.stop(); } catch(e){} }
+  isRecording = false;
+  document.querySelectorAll(".mic-btn,.mic-mini").forEach(b => b.classList.remove("recording"));
+}
+
+// ============ Util ============
+function escapeHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ============ Settings ============
+function openSettings() {
+  $("apiKey").value = cfg.apiKey;
+  $("speed").value = String(cfg.speed);
+  $("level").value = cfg.level;
+  $("settingsModal").classList.add("show");
+}
+function closeSettings() { $("settingsModal").classList.remove("show"); }
+function saveSettings() {
+  cfg.apiKey = $("apiKey").value.trim();
+  cfg.speed = parseFloat($("speed").value);
+  cfg.level = $("level").value;
+  localStorage.setItem("ek_apiKey", cfg.apiKey);
+  localStorage.setItem("ek_speed", String(cfg.speed));
+  localStorage.setItem("ek_level", cfg.level);
+  closeSettings();
+}
+
+// ============ Wire ============
+window.addEventListener("DOMContentLoaded", () => {
+  // Hub
+  document.querySelectorAll("[data-go]").forEach(el => {
+    el.onclick = () => {
+      const target = el.dataset.go;
+      if (target === "patterns") { showView("patterns"); setHeader("패턴 선택", "20개 패턴 중 하나를 골라주세요"); }
+      else if (target === "chat-new") { showView("chat-new"); setHeader("자유 대화", "주제를 골라주세요"); }
+      else if (target === "history") { showView("history"); setHeader("내 기록", "지난 세션 + 통계"); }
+    };
+  });
+  $("backBtn").onclick = goBack;
+
+  // Pattern session
+  $("micBtn").onclick = () => toggleRecording("pattern");
+  $("submitBtn").onclick = submitAnswer;
+  $("newQBtn").onclick = newQuestion;
+  $("ttsQBtn").onclick = () => speak(currentQuestion);
+
+  // Chat
+  $("chatMic").onclick = () => toggleRecording("chat");
+  $("chatSend").onclick = sendUserMessage;
+  $("chatInput").addEventListener("input", () => {
+    autoSizeInput();
+    $("chatSend").disabled = !$("chatInput").value.trim();
+  });
+  $("chatInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !navigator.userAgent.match(/iPhone|iPad|Android/)) {
+      e.preventDefault();
+      sendUserMessage();
+    }
+  });
+  $("startChatBtn").onclick = () => {
+    const custom = $("customTopic").value.trim();
+    startChat(custom || "Daily small talk");
+  };
+
+  // Settings
+  $("settingsBtn").onclick = openSettings;
+  $("cancelSettings").onclick = closeSettings;
+  $("saveSettings").onclick = saveSettings;
+  $("exportBtn").onclick = STORE.exportAll;
+  $("clearBtn").onclick = () => {
+    if (confirm("모든 학습 기록을 삭제할까요? (되돌릴 수 없음)")) {
+      STORE.clearAll();
+      closeSettings();
+      if (currentView === "view-history") renderHistory();
+    }
+  };
+});
+</script>
+</body>
+</html>

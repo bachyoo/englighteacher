@@ -1,0 +1,246 @@
+{
+  "title": "English Tutor - 20 Question Patterns (Part 1)",
+  "level": "beginner-intermediate",
+  "patterns": [
+    {
+      "id": 1,
+      "category": "Daily Life",
+      "korean": "너는 무엇을 ~하니?",
+      "pattern": "What do you ~?",
+      "examples": [
+        "What do you do for a living?",
+        "What do you do in your free time?",
+        "What do you usually eat for breakfast?",
+        "What do you do on weekends?"
+      ]
+    },
+    {
+      "id": 2,
+      "category": "Past Action",
+      "korean": "어제 무엇을 했니?",
+      "pattern": "What did you ~?",
+      "examples": [
+        "What did you do yesterday?",
+        "What did you have for lunch?",
+        "What did you watch last night?",
+        "What did you do last weekend?"
+      ]
+    },
+    {
+      "id": 3,
+      "category": "Current Action",
+      "korean": "지금 무엇을 하고 있니?",
+      "pattern": "What are you ~ing?",
+      "examples": [
+        "What are you doing right now?",
+        "What are you working on?",
+        "What are you reading these days?",
+        "What are you thinking about?"
+      ]
+    },
+    {
+      "id": 4,
+      "category": "Future Plan",
+      "korean": "무엇을 할 거니?",
+      "pattern": "What are you going to ~?",
+      "examples": [
+        "What are you going to do tomorrow?",
+        "What are you going to eat for dinner?",
+        "What are you going to wear?",
+        "What are you going to study next?"
+      ]
+    },
+    {
+      "id": 5,
+      "category": "Location",
+      "korean": "어디에서 ~하니?",
+      "pattern": "Where do you ~?",
+      "examples": [
+        "Where do you work?",
+        "Where do you live?",
+        "Where do you usually have lunch?",
+        "Where do you go on vacation?"
+      ]
+    },
+    {
+      "id": 6,
+      "category": "Time",
+      "korean": "언제 ~하니?",
+      "pattern": "When do you ~?",
+      "examples": [
+        "When do you wake up?",
+        "When do you get off work?",
+        "When do you exercise?",
+        "When do you usually go to bed?"
+      ]
+    },
+    {
+      "id": 7,
+      "category": "Reason",
+      "korean": "왜 ~하니?",
+      "pattern": "Why do you ~?",
+      "examples": [
+        "Why do you like that?",
+        "Why do you study English?",
+        "Why do you live there?",
+        "Why do you think so?"
+      ]
+    },
+    {
+      "id": 8,
+      "category": "Method",
+      "korean": "어떻게 ~하니?",
+      "pattern": "How do you ~?",
+      "examples": [
+        "How do you get to work?",
+        "How do you spell that?",
+        "How do you cook this?",
+        "How do you feel today?"
+      ]
+    },
+    {
+      "id": 9,
+      "category": "Frequency",
+      "korean": "얼마나 자주 ~하니?",
+      "pattern": "How often do you ~?",
+      "examples": [
+        "How often do you exercise?",
+        "How often do you eat out?",
+        "How often do you travel?",
+        "How often do you call your family?"
+      ]
+    },
+    {
+      "id": 10,
+      "category": "Duration",
+      "korean": "얼마나 오래 ~했니?",
+      "pattern": "How long have you ~?",
+      "examples": [
+        "How long have you lived here?",
+        "How long have you worked there?",
+        "How long have you studied English?",
+        "How long have you known him?"
+      ]
+    },
+    {
+      "id": 11,
+      "category": "Experience",
+      "korean": "~해본 적 있니?",
+      "pattern": "Have you ever ~?",
+      "examples": [
+        "Have you ever been to Japan?",
+        "Have you ever tried sushi?",
+        "Have you ever met a celebrity?",
+        "Have you ever ridden a motorcycle?"
+      ]
+    },
+    {
+      "id": 12,
+      "category": "Preference",
+      "korean": "~를 좋아하니?",
+      "pattern": "Do you like ~?",
+      "examples": [
+        "Do you like coffee?",
+        "Do you like spicy food?",
+        "Do you like your job?",
+        "Do you like cold weather?"
+      ]
+    },
+    {
+      "id": 13,
+      "category": "Preference Type",
+      "korean": "어떤 종류의 ~를 좋아하니?",
+      "pattern": "What kind of ~ do you like?",
+      "examples": [
+        "What kind of music do you like?",
+        "What kind of movies do you like?",
+        "What kind of food do you like?",
+        "What kind of books do you read?"
+      ]
+    },
+    {
+      "id": 14,
+      "category": "Ability",
+      "korean": "~할 수 있니?",
+      "pattern": "Can you ~?",
+      "examples": [
+        "Can you swim?",
+        "Can you cook Korean food?",
+        "Can you drive a manual car?",
+        "Can you speak any other languages?"
+      ]
+    },
+    {
+      "id": 15,
+      "category": "Willingness",
+      "korean": "~하고 싶니?",
+      "pattern": "Would you like to ~?",
+      "examples": [
+        "Would you like to grab a coffee?",
+        "Would you like to join us?",
+        "Would you like to travel more?",
+        "Would you like to learn a new skill?"
+      ]
+    },
+    {
+      "id": 16,
+      "category": "Yes/No Past",
+      "korean": "~했니?",
+      "pattern": "Did you ~?",
+      "examples": [
+        "Did you sleep well?",
+        "Did you have breakfast?",
+        "Did you watch the game?",
+        "Did you finish your work?"
+      ]
+    },
+    {
+      "id": 17,
+      "category": "State",
+      "korean": "~한 상태니?",
+      "pattern": "Are you ~?",
+      "examples": [
+        "Are you busy right now?",
+        "Are you tired?",
+        "Are you ready to go?",
+        "Are you free this weekend?"
+      ]
+    },
+    {
+      "id": 18,
+      "category": "Identity",
+      "korean": "누가 ~하니?",
+      "pattern": "Who do you ~?",
+      "examples": [
+        "Who do you live with?",
+        "Who do you admire the most?",
+        "Who do you usually hang out with?",
+        "Who do you call when you're stressed?"
+      ]
+    },
+    {
+      "id": 19,
+      "category": "Choice",
+      "korean": "어느 것을 ~하니?",
+      "pattern": "Which one do you ~?",
+      "examples": [
+        "Which one do you prefer?",
+        "Which one do you recommend?",
+        "Which one do you usually buy?",
+        "Which one do you think is better?"
+      ]
+    },
+    {
+      "id": 20,
+      "category": "Opinion",
+      "korean": "~에 대해 어떻게 생각하니?",
+      "pattern": "What do you think about ~?",
+      "examples": [
+        "What do you think about this weather?",
+        "What do you think about working from home?",
+        "What do you think about the new movie?",
+        "What do you think about traveling alone?"
+      ]
+    }
+  ]
+}
